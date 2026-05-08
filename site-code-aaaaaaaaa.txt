@@ -1,0 +1,559 @@
+PASTE INTO index.html
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>ASAKA Dahilayan</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<h2>ASAKA</h2>
+
+<nav>
+
+<a href="">Home</a>
+
+<a href="">Rooms</a>
+
+<a href="">Event Hall</a>
+
+<a href="dashboard.html">Staff</a>
+
+</nav>
+
+</header>
+
+
+
+<section class="hero">
+
+<div class="hero-text">
+
+<h1>Nature. Harmony. Comfort.</h1>
+
+<p>Filipino-Japanese inspired hotel in Dahilayan</p>
+
+<button onclick="document.getElementById('booking').scrollIntoView()">
+
+Reserve Now
+
+</button>
+
+</div>
+
+</section>
+
+
+
+<section class="about">
+
+<h2>Experience ASAKA</h2>
+
+<p>
+
+A peaceful escape combining Japanese simplicity and Filipino warmth.
+Perfect for vacations, retreats, and special events.
+
+</p>
+
+</section>
+
+
+
+<section class="booking" id="booking">
+
+<h2>Reserve a Room or Hall</h2>
+
+
+<input type="text" id="guest" placeholder="Guest Name">
+
+
+<input type="date" id="date">
+
+
+<select id="room">
+
+<option>Room 101</option>
+
+<option>Room 102</option>
+
+<option>Room 201</option>
+
+<option>Room 202</option>
+
+<option>Event Hall A</option>
+
+<option>Event Hall B</option>
+
+</select>
+
+
+<button onclick="bookRoom()">
+
+Check Availability
+
+</button>
+
+
+
+<h3>Available Spaces</h3>
+
+
+<div id="availableRooms"></div>
+
+
+</section>
+
+
+
+<footer>
+
+<p>
+
+ASAKA Dahilayan
+Filipino-Japanese Nature Hotel
+
+</p>
+
+</footer>
+
+
+
+<script src="js/app.js"></script>
+
+</body>
+
+</html>
+
+PASTE INTO dashboard.html
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>ASAKA Staff Dashboard</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<h2>ASAKA Staff</h2>
+
+<nav>
+
+<a href="index.html">Booking Page</a>
+
+</nav>
+
+</header>
+
+
+
+<section class="booking">
+
+<h2>Current Bookings</h2>
+
+
+<div id="bookingList"></div>
+
+
+</section>
+
+
+
+<script src="js/app.js"></script>
+
+</body>
+
+</html>
+
+PASTE INTO style.css
+
+
+body{
+
+margin:0;
+font-family:Segoe UI;
+background:#f7f5f2;
+color:#2f3e2f;
+
+}
+
+
+
+header{
+
+display:flex;
+justify-content:space-between;
+padding:20px;
+background:#2f3e2f;
+color:white;
+
+}
+
+
+
+nav a{
+
+color:#e8e4dc;
+margin:15px;
+text-decoration:none;
+
+}
+
+
+
+.hero{
+
+height:420px;
+background:url('../images/hero.jpg');
+background-size:cover;
+display:flex;
+align-items:center;
+padding-left:60px;
+
+}
+
+
+
+.hero-text{
+
+background:rgba(255,255,255,0.85);
+padding:25px;
+border-radius:12px;
+max-width:320px;
+
+}
+
+
+
+.about{
+
+text-align:center;
+padding:50px;
+background:#e8e4dc;
+
+}
+
+
+
+.booking{
+
+padding:40px;
+text-align:center;
+background:#f0ede6;
+
+}
+
+
+
+input, select{
+
+display:block;
+margin:10px auto;
+padding:12px;
+width:260px;
+border-radius:8px;
+border:1px solid #ccc;
+
+}
+
+
+
+button{
+
+background:#556b4f;
+color:white;
+padding:12px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+
+}
+
+
+
+#availableRooms{
+
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:20px;
+margin-top:20px;
+
+}
+
+
+
+.room{
+
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 3px 8px rgba(0,0,0,0.08);
+
+}
+
+
+
+footer{
+
+background:#2f3e2f;
+color:white;
+text-align:center;
+padding:25px;
+margin-top:40px;
+
+}
+
+PASTE INTO app.js
+
+
+let rooms = [
+
+{ name:"Room 101", clean:true },
+{ name:"Room 102", clean:true },
+{ name:"Room 201", clean:false },
+{ name:"Room 202", clean:true },
+{ name:"Event Hall A", clean:true },
+{ name:"Event Hall B", clean:true }
+
+];
+
+
+let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+
+function saveData(){
+
+localStorage.setItem("bookings", JSON.stringify(bookings));
+
+}
+
+
+function bookRoom(){
+
+let guest = document.getElementById("guest").value;
+
+let date = document.getElementById("date").value;
+
+let room = document.getElementById("room").value;
+
+
+let alreadyBooked = bookings.find(
+
+b => b.room == room
+&& b.date == date
+&& b.status != "cancelled"
+
+);
+
+
+if(alreadyBooked){
+
+alert("Room already reserved");
+
+return;
+
+}
+
+
+bookings.push({
+
+guest:guest,
+room:room,
+date:date,
+
+checkedIn:false,
+
+status:"reserved"
+
+});
+
+
+saveData();
+
+showAvailable();
+
+alert("Booking successful");
+
+}
+
+
+function showAvailable(){
+
+let container = document.getElementById("availableRooms");
+
+if(!container) return;
+
+container.innerHTML="";
+
+
+let selectedDate = document.getElementById("date").value;
+
+
+rooms.forEach(r=>{
+
+let booked = bookings.find(
+
+b=>b.room==r.name
+&& b.date==selectedDate
+&& b.status!="cancelled"
+
+);
+
+
+if(!booked){
+
+let div=document.createElement("div");
+
+div.className="room";
+
+div.innerHTML=
+
+r.name +
+"<br>Status: " +
+
+(r.clean
+? "Clean"
+: "Needs housekeeping");
+
+container.appendChild(div);
+
+}
+
+});
+
+}
+
+
+function loadDashboard(){
+
+let container = document.getElementById("bookingList");
+
+if(!container) return;
+
+container.innerHTML="";
+
+
+bookings.forEach((b,index)=>{
+
+let div=document.createElement("div");
+
+div.className="room";
+
+div.innerHTML=
+
+"<b>"+b.room+"</b><br>"+
+
+"Guest: "+b.guest+"<br>"+
+
+"Date: "+b.date+"<br>"+
+
+"Checked in: "+b.checkedIn+"<br>"+
+
+"Status: "+b.status+"<br>"+
+
+"<button onclick='checkIn("+index+")'>Check In</button>"+
+
+"<button onclick='checkOut("+index+")'>Check Out</button>"+
+
+"<button onclick='cancelBooking("+index+")'>Cancel</button>"+
+
+"<button onclick='markDirty("+index+")'>Needs Cleaning</button>"+
+
+"<button onclick='markClean("+index+")'>Clean</button>";
+
+container.appendChild(div);
+
+});
+
+}
+
+
+function checkIn(i){
+
+bookings[i].checkedIn=true;
+
+saveData();
+
+loadDashboard();
+
+}
+
+
+function checkOut(i){
+
+bookings[i].checkedIn=false;
+
+bookings[i].status="completed";
+
+saveData();
+
+loadDashboard();
+
+}
+
+
+function cancelBooking(i){
+
+bookings[i].status="cancelled";
+
+saveData();
+
+loadDashboard();
+
+}
+
+
+function markDirty(i){
+
+let roomName = bookings[i].room;
+
+let r = rooms.find(x=>x.name==roomName);
+
+r.clean=false;
+
+saveData();
+
+loadDashboard();
+
+}
+
+
+function markClean(i){
+
+let roomName = bookings[i].room;
+
+let r = rooms.find(x=>x.name==roomName);
+
+r.clean=true;
+
+saveData();
+
+loadDashboard();
+
+}
+
+
+showAvailable();
+
+loadDashboard();
+
